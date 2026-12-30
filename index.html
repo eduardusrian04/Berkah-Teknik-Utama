@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berkah Teknik Utama — Sistem Digital</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:90px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+  header h1{font-size:18px;letter-spacing:.3px}
+  header p{font-size:11px;opacity:.85;margin-top:2px}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e2e8f0;z-index:45;overflow-x:auto}
+  nav button{flex:1;min-width:78px;border:0;background:#fff;padding:9px 4px 8px;font-size:11px;color:#64748b;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600;position:relative}
+  nav button .ic{font-size:17px}
+  nav button.active{color:#2563eb}
+  nav button.active::before{content:'';position:absolute;top:0;left:16%;right:16%;height:3px;background:#2563eb;border-radius:0 0 4px 4px}
+  .badge{background:#ef4444;color:#fff;border-radius:99px;font-size:9px;padding:1px 5px;position:absolute;top:4px;right:14px}
+  .hidden{display:none!important}
+  main{padding:14px;max-width:1100px;margin:0 auto}
+  section{display:none}
+  section.active{display:block}
+  .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.08);margin-bottom:14px}
+  .card h2{font-size:14px;margin-bottom:10px;color:#1e293b;display:flex;align-items:center;gap:6px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+  .stat .lbl{font-size:10.5px;color:#64748b;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .stat .val{font-size:19px;font-weight:800;margin-top:4px;color:#0f172a}
+  .stat.blue .val{color:#2563eb}
+  .stat.green .val{color:#16a34a}
+  .stat.red .val{color:#dc2626}
+  .stat.amber .val{color:#d97706}
+  form label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin:9px 0 4px}
+  input,select,textarea{width:100%;padding:10px 11px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:13.5px;font-family:inherit;background:#f8fafc;outline:none;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  textarea{resize:vertical;min-height:60px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .btn{border:0;border-radius:9px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn.primary{background:#2563eb;color:#fff}
+  .btn.primary:hover{background:#1d4ed8}
+  .btn.ghost{background:#f1f5f9;color:#475569}
+  .btn.ghost:hover{background:#e2e8f0}
+  .btn.wa{background:#22c55e;color:#fff}
+  .btn.wa:hover{background:#16a34a}
+  .btn.pay{background:#16a34a;color:#fff}
+  .btn.pay:hover{background:#15803d}
+  .btn.danger{background:#fee2e2;color:#dc2626}
+  .btn.sent{background:#dcfce7;color:#15803d}
+  .btn:disabled{opacity:.8;cursor:not-allowed;filter:grayscale(.15)}
+  .btn.sm{padding:6px 10px;font-size:11.5px;border-radius:7px}
+  .btn.full{width:100%;margin-top:14px}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+  th{background:#f8fafc;text-align:left;padding:9px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#64748b;font-weight:800;white-space:nowrap;border-bottom:1px solid #e2e8f0}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;white-space:nowrap}
+  .pill.menunggu{background:#fef3c7;color:#b45309}
+  .pill.proses{background:#dbeafe;color:#1d4ed8}
+  .pill.selesai{background:#dcfce7;color:#15803d}
+  .pill.lunas{background:#dcfce7;color:#15803d}
+  .pill.belum{background:#fee2e2;color:#b91c1c}
+  .pill.in{background:#dcfce7;color:#15803d}
+  .pill.out{background:#fee2e2;color:#dc2626}
+  .empty{text-align:center;padding:26px 10px;color:#94a3b8;font-size:12.5px}
+  .empty .big{font-size:30px;display:block;margin-bottom:6px}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;z-index:100;padding:0}
+  .modal-box{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:92vh;overflow-y:auto;animation:up .22s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:translateY(0);opacity:1}}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .modal-head h3{font-size:15px}
+  .modal-head button{border:0;background:#f1f5f9;width:30px;height:30px;border-radius:8px;font-size:15px;cursor:pointer;color:#475569}
+  .order-info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;font-size:12px;line-height:1.6;margin-bottom:6px}
+  .order-info b{color:#1e40af}
+  .rem-item{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(15,23,42,.08);margin-bottom:10px;border-left:4px solid #f59e0b}
+  .rem-item.maint{border-left-color:#22c55e}
+  .rem-item h4{font-size:13.5px;margin-bottom:3px}
+  .rem-item .meta{font-size:11.5px;color:#64748b;line-height:1.5;margin-bottom:8px}
+  .rem-item .meta b{color:#334155}
+  .banner{background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:600;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+  .banner.ok{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+  .sum-row{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px dashed #e2e8f0}
+  .sum-row:last-child{border:0;font-weight:800;font-size:14px;padding-top:10px}
+  .sum-row span:last-child{font-weight:700}
+  .tag{font-size:10px;color:#94a3b8;font-weight:600}
+  .loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.97);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;padding:20px;text-align:center}
+  .spinner{width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-overlay p{font-size:13px;color:#475569}
+  .loading-overlay .err{color:#dc2626;font-weight:700;margin-top:8px;font-size:12px;max-width:400px;white-space:pre-line}
+  .status-badge{position:fixed;top:56px;right:14px;background:#16a34a;color:#fff;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .status-badge.offline{background:#dc2626}
+  .status-badge.syncing{background:#d97706}
+  @media(min-width:640px){
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .modal{align-items:center}
+    .modal-box{border-radius:18px;max-height:88vh}
+  }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <p id="loadingText">Memuat data dari Supabase...</p>
+  <div id="loadingError" class="err"></div>
+</div>
+
+<div id="statusBadge" class="status-badge hidden">☁️ Tersinkron</div>
+
+<header>
+  <h1>❄️ Berkah Teknik Utama</h1>
+  <p>Sistem Digital Jasa Cuci AC</p>
+</header>
+
+<main>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="tab-dashboard" class="active">
+    <div id="dashBanner"></div>
+    <div class="stats">
+      <div class="stat blue"><div class="lbl">Total Order</div><div class="val" id="stOrders">0</div></div>
+      <div class="stat amber"><div class="lbl">Belum Selesai</div><div class="val" id="stPending">0</div></div>
+      <div class="stat green"><div class="lbl">Saldo Masuk</div><div class="val" id="stIn">Rp 0</div></div>
+      <div class="stat red"><div class="lbl">Saldo Keluar</div><div class="val" id="stOut">Rp 0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>💰 Ringkasan Saldo</h2>
+      <div class="sum-row"><span>Total Pemasukan</span><span id="sumIn" style="color:#16a34a">Rp 0</span></div>
+      <div class="sum-row"><span>Total Pengeluaran</span><span id="sumOut" style="color:#dc2626">Rp 0</span></div>
+      <div class="sum-row"><span>Saldo Akhir</span><span id="sumBal">Rp 0</span></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Order Terbaru</h2>
+      <div id="dashRecent"></div>
+    </div>
+  </section>
+
+  <!-- ============ ORDER MASUK ============ -->
+  <section id="tab-orders">
+    <div class="card">
+      <h2 id="orderFormTitle">➕ Input Orderan Masuk</h2>
+      <form id="orderForm">
+        <input type="hidden" id="oId">
+        <div class="row">
+          <div>
+            <label>Nama Customer *</label>
+            <input id="oName" required placeholder="Nama Customer">
+          </div>
+          <div>
+            <label>No HP / WhatsApp *</label>
+            <input id="oPhone" required inputmode="tel" placeholder="0812xxxxxxx">
+          </div>
+        </div>
+        <label>Lokasi / Alamat *</label>
+        <input id="oLocation" required placeholder="Alamat Customer">
+
+        <div class="row3">
+          <div>
+            <label>Merk AC</label>
+            <select id="oBrandSelect" onchange="toggleBrandOther()">
+              <option value="">— Pilih Merk —</option>
+              <option value="Daikin">Daikin</option>
+              <option value="Panasonic">Panasonic</option>
+              <option value="LG">LG</option>
+              <option value="Samsung">Samsung</option>
+              <option value="Sharp">Sharp</option>
+              <option value="Mitsubishi">Mitsubishi</option>
+              <option value="Gree">Gree</option>
+              <option value="Changhong">Changhong</option>
+              <option value="Polytron">Polytron</option>
+              <option value="Toshiba">Toshiba</option>
+              <option value="Midea">Midea</option>
+              <option value="Hisense">Hisense</option>
+              <option value="__other__">Lainnya (ketik manual)</option>
+            </select>
+            <input id="oBrandOther" placeholder="Ketik merk AC..." class="hidden" style="margin-top:6px">
+          </div>
+          <div>
+            <label>Kapasitas AC</label>
+            <input id="oCapacity" list="capList" placeholder="1 PK">
+            <datalist id="capList">
+              <option value="0.5 PK"><option value="1 PK"><option value="1.5 PK">
+              <option value="2 PK"><option value="2.5 PK"><option value="3 PK">
+              <option value="5 PK"><option value="Cassette"><option value="Floor Standing">
+            </datalist>
+          </div>
+          <div>
+            <label>Biaya (Rp) *</label>
+            <input id="oCost" type="number" min="0" required placeholder="75000">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Tanggal Order</label>
+            <input id="oDate" type="date" required>
+          </div>
+          <div>
+            <label>Jam Order</label>
+            <input id="oTime" type="time">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Status</label>
+            <select id="oStatus">
+              <option value="Menunggu">Menunggu</option>
+              <option value="Proses">Proses</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+          <div>
+            <label>Pembayaran</label>
+            <select id="oPaid">
+              <option value="0">Belum Bayar</option>
+              <option value="1">Sudah Bayar</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Catatan (opsional)</label>
+        <textarea id="oNotes" placeholder="Contoh: AC kurang dingin, minta dicek freon"></textarea>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" style="flex:1">💾 Simpan Order</button>
+          <button type="button" class="btn ghost" id="orderResetBtn">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📋 Daftar Orderan Masuk</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tgl & Jam</th><th>Customer</th><th>Lokasi</th><th>AC</th>
+              <th>Biaya</th><th>Status</th><th>Bayar</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="orderTable"></tbody>
+        </table>
+      </div>
+      <div id="orderEmpty" class="empty hidden"><span class="big">📭</span>Belum ada orderan masuk</div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICE REPORT ============ -->
+  <section id="tab-reports">
+    <div class="card">
+      <h2>🧾 Daftar Service Report</h2>
+      <p style="font-size:11.5px;color:#64748b;margin-bottom:10px">
+        Tombol <b>📤 Kirim ke WA</b> langsung membuka chat WhatsApp customer dengan ringkasan
+        service report + jadwal cuci selanjutnya siap kirim. Tombol <b>📄 PDF</b> untuk
+        mengunduh / membagikan file PDF laporan.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tgl & Jam Service</th><th>Customer</th><th>Teknisi</th><th>Pekerjaan</th><th>Catatan</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="reportTable"></tbody>
+        </table>
+      </div>
+      <div id="reportEmpty" class="empty hidden"><span class="big">🧾</span>Belum ada service report</div>
+    </div>
+  </section>
+
+  <!-- ============ KEUANGAN ============ -->
+  <section id="tab-finance">
+    <div class="stats">
+      <div class="stat green"><div class="lbl">Saldo Masuk</div><div class="val" id="finIn">Rp 0</div></div>
+      <div class="stat red"><div class="lbl">Saldo Keluar</div><div class="val" id="finOut">Rp 0</div></div>
+      <div class="stat blue"><div class="lbl">Saldo Akhir</div><div class="val" id="finBal">Rp 0</div></div>
+      <div class="stat amber"><div class="lbl">Jumlah Transaksi</div><div class="val" id="finCount">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>➕ Catat Transaksi Manual</h2>
+      <form id="finForm">
+        <div class="row">
+          <div>
+            <label>Jenis Transaksi</label>
+            <select id="fType">
+              <option value="in">Pemasukan</option>
+              <option value="out">Pengeluaran</option>
+            </select>
+          </div>
+          <div>
+            <label>Jumlah (Rp) *</label>
+            <input id="fAmount" type="number" min="0" required placeholder="50000">
+          </div>
+        </div>
+        <label>Keterangan *</label>
+        <input id="fDesc" required placeholder="Contoh: Beli freon, Bensin, Tip teknisi">
+        <div class="row">
+          <div>
+            <label>Tanggal</label>
+            <input id="fDate" type="date" required>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button type="submit" class="btn primary full" style="margin:0">💾 Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📊 Rekap Mutasi Saldo</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Jumlah</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="finTable"></tbody>
+        </table>
+      </div>
+      <div id="finEmpty" class="empty hidden"><span class="big">💸</span>Belum ada transaksi</div>
+      <p style="font-size:11px;color:#94a3b8;margin-top:10px">
+        ℹ️ Pembayaran order otomatis tercatat di sini saat order ditandai <b>Lunas</b> (tombol 💵 Bayar di daftar order).
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ REMINDER ============ -->
+  <section id="tab-reminders">
+    <div class="card">
+      <h2>🔔 Pusat Reminder WhatsApp</h2>
+      <p style="font-size:11.5px;color:#64748b">
+        Klik tombol hijau → otomatis diarahkan ke WhatsApp customer, lalu tekan <b>Send</b>.
+        Gratis, tanpa biaya API.
+      </p>
+    </div>
+    <div id="remList"></div>
+  </section>
+
+</main>
+
+<nav>
+  <button data-tab="dashboard" class="active"><span class="ic">🏠</span>Dashboard</button>
+  <button data-tab="orders"><span class="ic">📥</span>Order</button>
+  <button data-tab="reports"><span class="ic">🧾</span>Laporan</button>
+  <button data-tab="finance"><span class="ic">💰</span>Keuangan</button>
+  <button data-tab="reminders"><span class="ic">🔔</span>Reminder<span id="remBadge" class="badge hidden">0</span></button>
+</nav>
+
+<!-- ============ MODAL SERVICE REPORT ============ -->
+<div id="modalReport" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🧾 Service Report</h3>
+      <button type="button" onclick="closeReportModal()">✕</button>
+    </div>
+    <div class="order-info" id="reportOrderInfo"></div>
+    <form id="reportForm">
+      <input type="hidden" id="rOrderId">
+      <label>Nama Teknisi *</label>
+      <input id="rTech" required placeholder="Nama teknisi">
+      <label>Pekerjaan yang Dilakukan *</label>
+      <textarea id="rWork" required placeholder="Cuci AC indoor & outdoor, vakum, cek freon..."></textarea>
+      <label>Catatan / Rekomendasi</label>
+      <textarea id="rNotes" placeholder="Kondisi AC, part diganti, saran untuk customer..."></textarea>
+      <div class="row3">
+        <div>
+          <label>Tanggal Service *</label>
+          <input id="rDate" type="date" required>
+        </div>
+        <div>
+          <label>Jam Service</label>
+          <input id="rTime" type="time">
+        </div>
+        <div>
+          <label>Status Order</label>
+          <select id="rStatus">
+            <option value="Selesai">Selesai</option>
+            <option value="Proses">Proses</option>
+            <option value="Menunggu">Menunggu</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn primary full">💾 Simpan Service Report</button>
+    </form>
+    <div id="reportSendWrap"></div>
+  </div>
+</div>
+
+<!-- ============ MODAL PEMBAYARAN ============ -->
+<div id="modalPay" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>💵 Pembayaran Order</h3>
+      <button type="button" onclick="closePayModal()">✕</button>
+    </div>
+    <div class="order-info" id="payOrderInfo"></div>
+    <form id="payForm">
+      <input type="hidden" id="pOrderId">
+      <div class="row">
+        <div>
+          <label>Metode Pembayaran</label>
+          <select id="pMethod">
+            <option value="Cash">Cash</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="QRIS">QRIS</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label>Tanggal Bayar *</label>
+          <input id="pDate" type="date" required>
+        </div>
+      </div>
+      <label>Jumlah Bayar (Rp) *</label>
+      <input id="pAmount" type="number" min="0" required>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;font-size:12.5px;color:#334155;cursor:pointer">
+        <input type="checkbox" id="pFinish" style="width:auto;accent-color:#2563eb">
+        Tandai order sebagai <b>Selesai</b>
+      </label>
+      <button type="submit" class="btn pay full">✅ Konfirmasi Pembayaran</button>
+    </form>
+  </div>
+</div>
+
+<!-- Library Supabase & PDF -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+/* ============================================================
+   ⚙️ KONFIGURASI SUPABASE — GANTI 2 BARIS INI
+   Ambil dari Supabase Dashboard → Settings → API
+   ============================================================ */
+const SUPABASE_URL = 'https://kvsodufobeamxfcjnxav.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2c29kdWZvYmVhbXhmY2pueGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1OTI2NTIsImV4cCI6MjExNDE2ODY1Mn0.UhZgOHuMw2s_UAf_-2Bnl40iswR04CZBspVa8K7olIM';
+
+/* ============================================================
+   BERKAH TEKNIK UTAMA — SISTEM DIGITAL (Supabase Edition)
+   ============================================================ */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const LOCAL_CACHE_KEY = 'btu_data_v1';
+
+let db = { orders: [], reports: [], finances: [] };
+
+/* ---------- HELPERS ---------- */
+const $ = id => document.getElementById(id);
+
+function uid(){ return crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2,7)); }
+
+function todayStr(){
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off*60000).toISOString().slice(0,10);
+}
+
+function nowTimeStr(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function fmtRp(n){
+  n = Number(n) || 0;
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+
+function fmtDate(s){
+  if(!s) return '-';
+  const d = new Date(s + 'T00:00:00');
+  if(isNaN(d)) return s;
+  return d.toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function fmtDateTime(dateStr, timeStr){
+  const d = fmtDate(dateStr);
+  return timeStr ? d + ' · ' + timeStr : d;
+}
+
+function fmtDateLong(s){
+  const d = new Date((s || todayStr()) + 'T00:00:00');
+  if(isNaN(d)) return s || '-';
+  return d.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+
+function daysSince(s){
+  if(!s) return 9999;
+  const d = new Date(s + 'T00:00:00');
+  if(isNaN(d)) return 9999;
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
+}
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function normalizePhone(p){
+  let d = String(p || '').replace(/\D/g, '');
+  if(!d) return '';
+  if(d.startsWith('62')) return d;
+  if(d.startsWith('0')) return '62' + d.slice(1);
+  if(d.startsWith('8')) return '62' + d;
+  return '62' + d;
+}
+
+function openWA(phone, message){
+  const p = normalizePhone(phone);
+  if(p.length < 10){
+    alert('Nomor HP tidak valid. Periksa kembali nomor customer.');
+    return;
+  }
+  const url = 'https://wa.me/' + p + '?text=' + encodeURIComponent(message);
+  window.open(url, '_blank');
+}
+
+function addMonthsSafe(dateStr, months){
+  const d = new Date((dateStr || todayStr()) + 'T00:00:00');
+  if(isNaN(d)) return new Date();
+  const day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + months);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return d;
+}
+
+/* ---------- MERK AC: dropdown + free text "Lainnya" ---------- */
+const BRAND_LIST = ['Daikin','Panasonic','LG','Samsung','Sharp','Mitsubishi',
+                    'Gree','Changhong','Polytron','Toshiba','Midea','Hisense'];
+
+function toggleBrandOther(){
+  const sel = $('oBrandSelect');
+  const other = $('oBrandOther');
+  if (sel.value === '__other__') {
+    other.classList.remove('hidden');
+    other.focus();
+  } else {
+    other.classList.add('hidden');
+    other.value = '';
+  }
+}
+
+function getBrandValue(){
+  const sel = $('oBrandSelect');
+  if (sel.value === '__other__') return $('oBrandOther').value.trim();
+  return sel.value;
+}
+
+function setBrandValue(brand){
+  const sel = $('oBrandSelect');
+  const other = $('oBrandOther');
+  if (!brand) {
+    sel.value = '';
+    other.value = '';
+    other.classList.add('hidden');
+    return;
+  }
+  if (BRAND_LIST.includes(brand)) {
+    sel.value = brand;
+    other.value = '';
+    other.classList.add('hidden');
+  } else {
+    sel.value = '__other__';
+    other.value = brand;
+    other.classList.remove('hidden');
+  }
+}
+
+/* ---------- MAPPER: DB ↔ APP ---------- */
+function mapOrderRow(row){
+  return {
+    id: row.id,
+    name: row.name || '',
+    phone: row.phone || '',
+    location: row.location || '',
+    brand: row.brand || '',
+    capacity: row.capacity || '',
+    cost: Number(row.cost) || 0,
+    date: row.date,
+    time: row.time || '',
+    status: row.status || 'Menunggu',
+    paid: !!row.paid,
+    paidDate: row.paid_date || null,
+    paymentMethod: row.payment_method || null,
+    notes: row.notes || '',
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now()
+  };
+}
+
+function mapReportRow(row){
+  return {
+    id: row.id,
+    orderId: row.order_id,
+    tech: row.tech || '',
+    work: row.work || '',
+    notes: row.notes || '',
+    date: row.date,
+    time: row.time || '',
+    sentToCustomer: !!row.sent_to_customer,
+    sentAt: row.sent_at,
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now()
+  };
+}
+
+function mapFinanceRow(row){
+  return {
+    id: row.id,
+    orderId: row.order_id || null,
+    type: row.type,
+    amount: Number(row.amount) || 0,
+    desc: row.description || '',
+    date: row.date,
+    method: row.method || null,
+    auto: !!row.auto,
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now()
+  };
+}
+
+function toOrderRow(data){
+  return {
+    name: data.name,
+    phone: data.phone,
+    location: data.location,
+    brand: data.brand || null,
+    capacity: data.capacity || null,
+    cost: Number(data.cost) || 0,
+    date: data.date || todayStr(),
+    time: data.time || null,
+    status: data.status || 'Menunggu',
+    paid: !!data.paid,
+    paid_date: data.paidDate || null,
+    payment_method: data.paymentMethod || null,
+    notes: data.notes || null
+  };
+}
+
+function toReportRow(data){
+  return {
+    order_id: data.orderId,
+    tech: data.tech || null,
+    work: data.work || null,
+    notes: data.notes || null,
+    date: data.date || todayStr(),
+    time: data.time || null,
+    sent_to_customer: !!data.sentToCustomer,
+    sent_at: data.sentAt || null
+  };
+}
+
+function toFinanceRow(data){
+  return {
+    order_id: data.orderId || null,
+    type: data.type,
+    amount: Number(data.amount) || 0,
+    description: data.desc || '-',
+    date: data.date || todayStr(),
+    method: data.method || null,
+    auto: !!data.auto
+  };
+}
+
+/* ---------- STATUS BADGE ---------- */
+function setStatus(state, text){
+  const el = $('statusBadge');
+  el.classList.remove('hidden', 'offline', 'syncing');
+  if(state === 'offline') el.classList.add('offline');
+  if(state === 'syncing') el.classList.add('syncing');
+  el.textContent = text;
+  if(state === 'ok'){
+    setTimeout(() => el.classList.add('hidden'), 2000);
+  }
+}
+
+/* ---------- LOAD/REFRESH DARI SUPABASE ---------- */
+async function refreshDB(silent){
+  if(!silent) setStatus('syncing', '⏳ Sinkron...');
+  const [oRes, rRes, fRes] = await Promise.all([
+    sb.from('orders').select('*').order('created_at', {ascending: false}),
+    sb.from('reports').select('*').order('created_at', {ascending: false}),
+    sb.from('finances').select('*').order('created_at', {ascending: false})
+  ]);
+  if (oRes.error) throw oRes.error;
+  if (rRes.error) throw rRes.error;
+  if (fRes.error) throw fRes.error;
+
+  db.orders = (oRes.data || []).map(mapOrderRow);
+  db.reports = (rRes.data || []).map(mapReportRow);
+  db.finances = (fRes.data || []).map(mapFinanceRow);
+
+  try {
+    localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+      orders: db.orders, reports: db.reports, finances: db.finances
+    }));
+  } catch(e){}
+
+  setStatus('ok', '☁️ Tersinkron');
+}
+
+/* ---------- MIGRASI DATA LAMA DARI LOCALSTORAGE ---------- */
+async function maybeMigrateLocalStorage(){
+  if (db.orders.length > 0) return;
+
+  let old;
+  try {
+    old = JSON.parse(localStorage.getItem(LOCAL_CACHE_KEY) || 'null');
+  } catch(e){ return; }
+  if (!old || !old.orders || old.orders.length === 0) return;
+
+  const totalReports = (old.reports || []).length;
+  const totalFinances = (old.finances || []).length;
+  const total = old.orders.length;
+
+  const ok = confirm(
+    '📦 Ditemukan data lama di browser ini:\n' +
+    '• ' + total + ' order\n' +
+    '• ' + totalReports + ' service report\n' +
+    '• ' + totalFinances + ' transaksi keuangan\n\n' +
+    'Migrasikan ke Supabase sekarang?\n(Data lama di browser tetap aman sebagai backup)'
+  );
+  if (!ok) return;
+
+  setStatus('syncing', '⏳ Migrasi data...');
+
+  for (const o of old.orders) {
+    const row = {
+      id: o.id || uid(),
+      name: o.name,
+      phone: o.phone,
+      location: o.location,
+      brand: o.brand || null,
+      capacity: o.capacity || null,
+      cost: Number(o.cost) || 0,
+      date: o.date,
+      time: o.time || null,
+      status: o.status || 'Menunggu',
+      paid: !!o.paid,
+      paid_date: o.paidDate || null,
+      payment_method: o.paymentMethod || null,
+      notes: o.notes || null
+    };
+    const { error } = await sb.from('orders').insert([row]);
+    if (error) console.error('Migrasi order gagal:', o.name, error);
+  }
+
+  for (const r of (old.reports || [])) {
+    const row = {
+      id: r.id || uid(),
+      order_id: r.orderId,
+      tech: r.tech || null,
+      work: r.work || null,
+      notes: r.notes || null,
+      date: r.date,
+      time: r.time || null,
+      sent_to_customer: !!r.sentToCustomer,
+      sent_at: r.sentAt || null
+    };
+    const { error } = await sb.from('reports').insert([row]);
+    if (error) console.error('Migrasi report gagal:', r.orderId, error);
+  }
+
+  for (const f of (old.finances || [])) {
+    const row = {
+      id: f.id || uid(),
+      order_id: f.orderId || null,
+      type: f.type,
+      amount: Number(f.amount) || 0,
+      description: f.desc || f.description || '-',
+      date: f.date,
+      method: f.method || null,
+      auto: !!f.auto
+    };
+    const { error } = await sb.from('finances').insert([row]);
+    if (error) console.error('Migrasi finance gagal:', f.id, error);
+  }
+
+  await refreshDB(true);
+  alert('✅ Migrasi selesai! Data sekarang tersimpan di Supabase.');
+}
+
+/* ---------- SYNC FINANCE DARI ORDER ---------- */
+async function syncOrderFinance(order){
+  const existing = db.finances.find(f => f.orderId === order.id);
+
+  if (order.paid) {
+    const payload = {
+      order_id: order.id,
+      type: 'in',
+      amount: Number(order.cost) || 0,
+      description: 'Pembayaran Order — ' + order.name + ' (' + (order.brand || 'AC') + ')',
+      date: order.paidDate || order.date || todayStr(),
+      method: order.paymentMethod || 'Cash',
+      auto: true
+    };
+    if (existing) {
+      const { error } = await sb.from('finances').update(payload).eq('id', existing.id);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from('finances').insert([payload]);
+      if (error) throw error;
+    }
+  } else {
+    if (existing) {
+      const { error } = await sb.from('finances').delete().eq('id', existing.id);
+      if (error) throw error;
+    }
+  }
+}
+
+/* ---------- TAB NAVIGASI ---------- */
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+/* ============================================================
+   ORDER MASUK
+   ============================================================ */
+
+const orderForm = $('orderForm');
+
+orderForm.addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const id = $('oId').value;
+  const brand = getBrandValue();
+
+  if ($('oBrandSelect').value === '__other__' && !brand) {
+    alert('⚠️ Merk AC "Lainnya" dipilih, tapi kolom merk belum diisi.');
+    $('oBrandOther').focus();
+    return;
+  }
+
+  const data = {
+    name: $('oName').value.trim(),
+    phone: $('oPhone').value.trim(),
+    location: $('oLocation').value.trim(),
+    brand: brand,
+    capacity: $('oCapacity').value.trim(),
+    cost: Number($('oCost').value) || 0,
+    date: $('oDate').value || todayStr(),
+    time: $('oTime').value || '',
+    status: $('oStatus').value,
+    paid: $('oPaid').value === '1',
+    notes: $('oNotes').value.trim()
+  };
+
+  if (data.paid) {
+    const existing = id ? db.orders.find(o => o.id === id) : null;
+    data.paidDate = (existing && existing.paid && existing.paidDate) ? existing.paidDate : todayStr();
+    data.paymentMethod = (existing && existing.paid && existing.paymentMethod) ? existing.paymentMethod : 'Cash';
+  }
+
+  try {
+    let orderId = id;
+    if (id) {
+      const { error } = await sb.from('orders').update(toOrderRow(data)).eq('id', id);
+      if (error) throw error;
+    } else {
+      const { data: inserted, error } = await sb.from('orders').insert([toOrderRow(data)]).select().single();
+      if (error) throw error;
+      orderId = inserted.id;
+    }
+
+    await syncOrderFinance({ id: orderId, ...data });
+
+    await refreshDB(true);
+    renderAll();
+    alert(id ? '✅ Order berhasil diperbarui' : '✅ Order berhasil disimpan');
+  } catch (err) {
+    alert('❌ Gagal menyimpan order: ' + err.message);
+    console.error(err);
+  }
+});
+
+$('orderResetBtn').addEventListener('click', resetOrderForm);
+
+function resetOrderForm(){
+  orderForm.reset();
+  $('oId').value = '';
+  $('oDate').value = todayStr();
+  $('oTime').value = nowTimeStr();
+  $('oStatus').value = 'Menunggu';
+  $('oPaid').value = '0';
+  setBrandValue('');
+  $('orderFormTitle').textContent = '➕ Input Orderan Masuk';
+}
+
+function editOrder(id){
+  const o = db.orders.find(x => x.id === id);
+  if(!o) return;
+  $('oId').value = o.id;
+  $('oName').value = o.name;
+  $('oPhone').value = o.phone;
+  $('oLocation').value = o.location;
+  setBrandValue(o.brand || '');
+  $('oCapacity').value = o.capacity || '';
+  $('oCost').value = o.cost;
+  $('oDate').value = o.date;
+  $('oTime').value = o.time || '';
+  $('oStatus').value = o.status;
+  $('oPaid').value = o.paid ? '1' : '0';
+  $('oNotes').value = o.notes || '';
+  $('orderFormTitle').textContent = '✏️ Edit Order';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function deleteOrder(id){
+  if(!confirm('Hapus order ini? Service report dan catatan pembayaran terkait juga akan dihapus.')) return;
+  try {
+    await sb.from('reports').delete().eq('order_id', id);
+    await sb.from('finances').delete().eq('order_id', id);
+    const { error } = await sb.from('orders').delete().eq('id', id);
+    if (error) throw error;
+    await refreshDB(true);
+    renderAll();
+  } catch (err) {
+    alert('❌ Gagal menghapus: ' + err.message);
+  }
+}
+
+/* ============================================================
+   PEMBAYARAN
+   ============================================================ */
+
+function payOrder(orderId){
+  const o = db.orders.find(x => x.id === orderId);
+  if(!o) return;
+  if(o.paid){
+    alert('Order ini sudah lunas.');
+    return;
+  }
+
+  $('pOrderId').value = o.id;
+  $('payOrderInfo').innerHTML =
+    '<b>' + esc(o.name) + '</b><br>' +
+    '📱 ' + esc(o.phone) + '<br>' +
+    '📍 ' + esc(o.location) + '<br>' +
+    '❄️ ' + esc(o.brand || '-') + ' — ' + esc(o.capacity || '-') + '<br>' +
+    '💵 Biaya Order: ' + fmtRp(o.cost) +
+    (o.date ? '<br>📅 ' + fmtDateTime(o.date, o.time) : '');
+
+  $('pMethod').value = o.paymentMethod || 'Cash';
+  $('pDate').value = todayStr();
+  $('pAmount').value = o.cost;
+  $('pFinish').checked = (o.status !== 'Selesai');
+
+  $('modalPay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePayModal(){
+  $('modalPay').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+$('payForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const id = $('pOrderId').value;
+  const o = db.orders.find(x => x.id === id);
+  if(!o) return;
+
+  const amount = Number($('pAmount').value) || 0;
+  const paidDate = $('pDate').value || todayStr();
+  const paymentMethod = $('pMethod').value;
+  const finish = $('pFinish').checked;
+
+  try {
+    const updatePayload = {
+      cost: amount,
+      paid: true,
+      paid_date: paidDate,
+      payment_method: paymentMethod,
+      status: finish ? 'Selesai' : o.status
+    };
+    const { error } = await sb.from('orders').update(updatePayload).eq('id', id);
+    if (error) throw error;
+
+    await syncOrderFinance({
+      id: id,
+      name: o.name,
+      brand: o.brand,
+      cost: amount,
+      date: o.date,
+      paid: true,
+      paidDate: paidDate,
+      paymentMethod: paymentMethod
+    });
+
+    await refreshDB(true);
+    closePayModal();
+    renderAll();
+    alert('✅ Pembayaran berhasil dicatat di Keuangan');
+  } catch (err) {
+    alert('❌ Gagal mencatat pembayaran: ' + err.message);
+  }
+});
+
+async function unpayOrder(orderId){
+  const o = db.orders.find(x => x.id === orderId);
+  if(!o) return;
+  if(!confirm('Batalkan pembayaran order ini? Catatan pemasukan di Keuangan akan dihapus.')) return;
+
+  try {
+    const { error } = await sb.from('orders').update({
+      paid: false,
+      paid_date: null,
+      payment_method: null
+    }).eq('id', orderId);
+    if (error) throw error;
+
+    await syncOrderFinance({ id: orderId, paid: false, cost: 0 });
+
+    await refreshDB(true);
+    renderAll();
+  } catch (err) {
+    alert('❌ Gagal membatalkan pembayaran: ' + err.message);
+  }
+}
+
+/* ============================================================
+   SERVICE REPORT
+   ============================================================ */
+
+function openReportModal(orderId){
+  const o = db.orders.find(x => x.id === orderId);
+  if(!o) return;
+
+  $('rOrderId').value = o.id;
+  $('reportOrderInfo').innerHTML =
+    '<b>' + esc(o.name) + '</b><br>' +
+    '📱 ' + esc(o.phone) + '<br>' +
+    '📍 ' + esc(o.location) + '<br>' +
+    '❄️ ' + esc(o.brand || '-') + ' — ' + esc(o.capacity || '-') + '<br>' +
+    '📅 Order: ' + fmtDateTime(o.date, o.time) + '<br>' +
+    '💵 Biaya: ' + fmtRp(o.cost) +
+    ' · ' + (o.paid ? '<span style="color:#15803d;font-weight:700">Lunas</span>' : '<span style="color:#b91c1c;font-weight:700">Belum Bayar</span>');
+
+  const existing = db.reports.find(r => r.orderId === o.id);
+  if(existing){
+    $('rTech').value = existing.tech || '';
+    $('rWork').value = existing.work || '';
+    $('rNotes').value = existing.notes || '';
+    $('rDate').value = existing.date || todayStr();
+    $('rTime').value = existing.time || '';
+    $('rStatus').value = o.status;
+  } else {
+    $('rTech').value = '';
+    $('rWork').value = '';
+    $('rNotes').value = '';
+    $('rDate').value = todayStr();
+    $('rTime').value = nowTimeStr();
+    $('rStatus').value = 'Selesai';
+  }
+
+  const wrap = $('reportSendWrap');
+  if(!existing){
+    wrap.innerHTML = '<p style="font-size:11px;color:#94a3b8;margin-top:12px">Simpan service report terlebih dahulu untuk mengirim ke WhatsApp customer.</p>';
+  } else {
+    let html = '';
+    if(existing.sentToCustomer){
+      html += '<button type="button" class="btn sent full" disabled>✅ Service Report Sudah Terkirim ke WA Customer</button>';
+    } else {
+      html += '<button type="button" class="btn wa full" onclick="sendReportFromModal()">📤 Kirim Service Report ke WA Customer</button>';
+    }
+    html += '<button type="button" class="btn ghost full" onclick="downloadReportPDFFromModal()">📄 Unduh / Bagikan PDF Service Report</button>';
+    wrap.innerHTML = html;
+  }
+
+  $('modalReport').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReportModal(){
+  $('modalReport').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+$('reportForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const orderId = $('rOrderId').value;
+  const order = db.orders.find(o => o.id === orderId);
+  if(!order) return;
+
+  const payload = {
+    orderId: orderId,
+    tech: $('rTech').value.trim(),
+    work: $('rWork').value.trim(),
+    notes: $('rNotes').value.trim(),
+    date: $('rDate').value || todayStr(),
+    time: $('rTime').value || ''
+  };
+  const newStatus = $('rStatus').value;
+
+  try {
+    const existing = db.reports.find(r => r.orderId === orderId);
+
+    if(existing){
+      const updatePayload = {
+        tech: payload.tech,
+        work: payload.work,
+        notes: payload.notes,
+        date: payload.date,
+        time: payload.time
+      };
+      const { error } = await sb.from('reports').update(updatePayload).eq('id', existing.id);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from('reports').insert([toReportRow(payload)]);
+      if (error) throw error;
+    }
+
+    const { error: oErr } = await sb.from('orders').update({ status: newStatus }).eq('id', orderId);
+    if (oErr) throw oErr;
+
+    await refreshDB(true);
+    closeReportModal();
+    renderAll();
+    alert('✅ Service report berhasil disimpan');
+
+    const savedReport = db.reports.find(r => r.orderId === orderId);
+    if(savedReport && !savedReport.sentToCustomer){
+      if(confirm('Kirim service report ke WhatsApp customer sekarang?')){
+        sendReportToWA(order.id);
+      }
+    }
+    if(!order.paid){
+      if(confirm('Order ini belum dibayar. Buka form pembayaran sekarang?')){
+        payOrder(order.id);
+      }
+    }
+  } catch (err) {
+    alert('❌ Gagal menyimpan service report: ' + err.message);
+    console.error(err);
+  }
+});
+
+async function deleteReport(orderId){
+  if(!confirm('Hapus service report ini?')) return;
+  try {
+    const rep = db.reports.find(r => r.orderId === orderId);
+    if (!rep) return;
+    const { error } = await sb.from('reports').delete().eq('id', rep.id);
+    if (error) throw error;
+    await refreshDB(true);
+    renderAll();
+  } catch (err) {
+    alert('❌ Gagal menghapus: ' + err.message);
+  }
+}
+
+async function saveReportModalFields(){
+  const orderId = $('rOrderId').value;
+  const order = db.orders.find(o => o.id === orderId);
+  if(!order) return null;
+
+  const idx = db.reports.findIndex(r => r.orderId === orderId);
+  if(idx === -1) return null;
+  const rep = db.reports[idx];
+
+  const updatePayload = {
+    tech: $('rTech').value.trim(),
+    work: $('rWork').value.trim(),
+    notes: $('rNotes').value.trim(),
+    date: $('rDate').value || todayStr(),
+    time: $('rTime').value || ''
+  };
+  const newStatus = $('rStatus').value;
+
+  try {
+    const { error } = await sb.from('reports').update(updatePayload).eq('id', rep.id);
+    if (error) throw error;
+    const { error: oErr } = await sb.from('orders').update({ status: newStatus }).eq('id', orderId);
+    if (oErr) throw oErr;
+    await refreshDB(true);
+    return { order, report: db.reports.find(r => r.orderId === orderId) };
+  } catch (err) {
+    alert('❌ Gagal menyimpan: ' + err.message);
+    return null;
+  }
+}
+
+async function sendReportFromModal(){
+  const res = await saveReportModalFields();
+  if(!res){
+    alert('Simpan service report terlebih dahulu.');
+    return;
+  }
+  closeReportModal();
+  renderAll();
+  sendReportToWA(res.order.id);
+}
+
+async function downloadReportPDFFromModal(){
+  const res = await saveReportModalFields();
+  if(!res){
+    alert('Simpan service report terlebih dahulu.');
+    return;
+  }
+  renderAll();
+  shareOrDownloadPDF(res.order.id);
+}
+
+/* ============================================================
+   PESAN SERVICE REPORT (WA) + JADWAL CUCI SELANJUTNYA
+   ============================================================ */
+
+function buildReportMessage(order, report){
+  const nextDate = addMonthsSafe(report.date, 3);
+  const nextStr = nextDate.toLocaleDateString('id-ID', {
+    weekday:'long', day:'numeric', month:'long', year:'numeric'
+  });
+
+  const lines = [
+    'Halo, Bapak / Ibu ' + order.name + ' berikut kami kirimkan service report kunjungan kami.',
+    '',
+    '🧾 *SERVICE REPORT — BERKAH TEKNIK UTAMA*',
+    'No. ' + reportNumber(report),
+    '',
+    '📍 Lokasi: ' + order.location,
+    '❄️ AC: ' + (order.brand || '-') + ' — ' + (order.capacity || '-'),
+    '',
+    '📅 Tanggal Service: ' + fmtDateLong(report.date),
+    '🕒 Jam Service: ' + (report.time || '-'),
+    '👨‍🔧 Teknisi: ' + (report.tech || '-'),
+    '🛠️ Pekerjaan: ' + (report.work || '-'),
+    '📝 Catatan: ' + (report.notes || '-'),
+    '',
+    '💵 Biaya: ' + fmtRp(order.cost),
+    '',
+    '📆 *Jadwal Cuci AC Selanjutnya:*',
+    nextStr,
+    '(Disarankan 3 bulan setelah service terakhir)',
+    '',
+    'Terima kasih atas kepercayaan Bapak / Ibu ' + order.name + ' memilih jasa cuci AC Berkah Teknik Utama. Amanah, Rapi, dan Jujur.'
+  ];
+
+  return lines.join('\n');
+}
+
+/* ============================================================
+   PDF SERVICE REPORT
+   ============================================================ */
+
+function reportNumber(r){
+  const d = String(r.date || todayStr()).replace(/-/g, '');
+  const tail = String(r.id || '0000').replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase();
+  return 'SR-' + d + '-' + tail;
+}
+
+function pdfFilename(order, report){
+  const clean = s => String(s || '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'Customer';
+  return 'Service-Report-BTU-' + clean(order.name) + '-' + (report.date || todayStr()) + '.pdf';
+}
+
+function generateReportPDF(order, report){
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    throw new Error('Library PDF belum termuat. Pastikan ada koneksi internet, lalu reload halaman.');
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, M = 15;
+  let y = 0;
+
+  doc.setFillColor(30, 58, 138);
+  doc.rect(0, 0, W, 36, 'F');
+  doc.setFillColor(37, 99, 235);
+  doc.rect(0, 36, W, 2, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(17);
+  doc.text('BERKAH TEKNIK UTAMA', M, 15);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text('Jasa Cuci AC  |  Amanah, Rapi, dan Jujur', M, 22);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text('SERVICE REPORT', W - M, 15, { align: 'right' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.text('No. ' + reportNumber(report), W - M, 22, { align: 'right' });
+
+  y = 48;
+
+  function ensureSpace(need){
+    if(y + need > 272){
+      doc.addPage();
+      y = 22;
+    }
+  }
+
+  function section(title){
+    ensureSpace(16);
+    doc.setFillColor(239, 246, 255);
+    doc.rect(M, y, W - 2*M, 7.5, 'F');
+    doc.setTextColor(30, 64, 175);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text(title, M + 4, y + 5.2);
+    y += 12.5;
+  }
+
+  function kv(label, value, boldValue){
+    ensureSpace(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text(label, M + 4, y);
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', boldValue ? 'bold' : 'normal');
+    const lines = doc.splitTextToSize(String(value == null || value === '' ? '-' : value), 112);
+    doc.text(lines, M + 48, y, { lineHeightFactor: 1.35 });
+    y += Math.max(1, lines.length) * 4.7 + 2.3;
+  }
+
+  section('INFORMASI CUSTOMER');
+  kv('Nama Customer', order.name, true);
+  kv('No. HP / WhatsApp', order.phone);
+  kv('Lokasi / Alamat', order.location);
+  kv('Merk / Kapasitas AC', (order.brand || '-') + ' — ' + (order.capacity || '-'));
+  kv('Tanggal & Jam Order', fmtDateTime(order.date, order.time));
+
+  section('DETAIL SERVICE');
+  kv('Tanggal Service', fmtDateLong(report.date));
+  kv('Jam Service', report.time || '-');
+  kv('Teknisi', report.tech || '-', true);
+  kv('Pekerjaan', report.work || '-');
+  kv('Catatan', report.notes || '-');
+
+  section('BIAYA & PEMBAYARAN');
+  kv('Biaya Jasa', fmtRp(order.cost), true);
+  kv('Status Pembayaran', order.paid ? 'LUNAS' : 'BELUM BAYAR', true);
+  if(order.paid){
+    kv('Metode Pembayaran', order.paymentMethod || 'Cash');
+  }
+
+  ensureSpace(42);
+  y += 3;
+
+  const nextDate = addMonthsSafe(report.date, 3);
+  const nextStr = nextDate.toLocaleDateString('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+
+  doc.setFillColor(254, 243, 199);
+  doc.rect(M, y, W - 2*M, 32, 'F');
+  doc.setDrawColor(245, 158, 11);
+  doc.setLineWidth(0.5);
+  doc.rect(M, y, W - 2*M, 32, 'S');
+
+  doc.setTextColor(146, 64, 14);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.text('JADWAL CUCI AC SELANJUTNYA', M + 6, y + 8.5);
+
+  doc.setFontSize(16);
+  doc.setTextColor(180, 83, 9);
+  doc.text(nextStr + (report.time ? ' · ' + report.time : ''), M + 6, y + 18);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(133, 77, 14);
+  doc.text('Disarankan 3 bulan setelah service terakhir. Hubungi kami untuk penjadwalan.', M + 6, y + 26);
+
+  const footY = 283;
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.3);
+  doc.line(M, footY - 7, W - M, footY - 7);
+
+  doc.setTextColor(100, 116, 139);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text('Terima kasih atas kepercayaan Anda.', M, footY);
+  doc.text('Dokumen dibuat otomatis oleh Sistem Digital Berkah Teknik Utama', W - M, footY, { align: 'right' });
+
+  return doc.output('blob');
+}
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function shareOrDownloadPDF(orderId){
+  const order = db.orders.find(o => o.id === orderId);
+  const report = db.reports.find(r => r.orderId === orderId);
+  if(!order || !report){ alert('Service report tidak ditemukan.'); return; }
+
+  let blob;
+  try{
+    blob = generateReportPDF(order, report);
+  }catch(err){
+    alert('❌ Gagal membuat PDF: ' + err.message);
+    return;
+  }
+
+  const filename = pdfFilename(order, report);
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const file = new File([blob], filename, { type: 'application/pdf' });
+
+  if(isMobile && navigator.canShare && navigator.canShare({ files: [file] })){
+    try{
+      await navigator.share({ files: [file], title: filename });
+      return;
+    }catch(err){
+      if(err && err.name === 'AbortError') return;
+    }
+  }
+
+  downloadBlob(blob, filename);
+}
+
+async function markReportSent(reportId){
+  try {
+    const { error } = await sb.from('reports').update({
+      sent_to_customer: true,
+      sent_at: new Date().toISOString()
+    }).eq('id', reportId);
+    if (error) throw error;
+    await refreshDB(true);
+    renderReports();
+  } catch (err) {
+    console.error('Gagal tandai terkirim:', err);
+  }
+}
+
+async function sendReportToWA(orderId){
+  const order = db.orders.find(o => o.id === orderId);
+  const report = db.reports.find(r => r.orderId === orderId);
+  if(!order || !report){ alert('Service report tidak ditemukan.'); return; }
+  if(report.sentToCustomer){ alert('Service report ini sudah terkirim ke customer.'); return; }
+
+  const phone = normalizePhone(order.phone);
+  if(phone.length < 10){ alert('Nomor HP customer tidak valid. Periksa kembali.'); return; }
+
+  const msg = buildReportMessage(order, report);
+  openWA(order.phone, msg);
+  await markReportSent(report.id);
+}
+
+/* ============================================================
+   KEUANGAN
+   ============================================================ */
+
+$('finForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = {
+    type: $('fType').value,
+    amount: Number($('fAmount').value) || 0,
+    desc: $('fDesc').value.trim(),
+    date: $('fDate').value || todayStr()
+  };
+
+  try {
+    const { error } = await sb.from('finances').insert([toFinanceRow(payload)]);
+    if (error) throw error;
+    await refreshDB(true);
+    $('finForm').reset();
+    $('fDate').value = todayStr();
+    renderAll();
+    alert('✅ Transaksi berhasil dicatat');
+  } catch (err) {
+    alert('❌ Gagal menyimpan transaksi: ' + err.message);
+  }
+});
+
+async function deleteFinance(id){
+  if(!confirm('Hapus transaksi ini?')) return;
+  try {
+    const { error } = await sb.from('finances').delete().eq('id', id);
+    if (error) throw error;
+    await refreshDB(true);
+    renderAll();
+  } catch (err) {
+    alert('❌ Gagal menghapus: ' + err.message);
+  }
+}
+
+function getFinanceSummary(){
+  let inTotal = 0, outTotal = 0;
+  db.finances.forEach(f => {
+    if(f.type === 'in') inTotal += Number(f.amount) || 0;
+    else outTotal += Number(f.amount) || 0;
+  });
+  return { inTotal, outTotal, balance: inTotal - outTotal };
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+
+function renderAll(){
+  renderDashboard();
+  renderOrders();
+  renderReports();
+  renderFinance();
+  renderReminders();
+  resetOrderForm();
+}
+
+function renderDashboard(){
+  const total = db.orders.length;
+  const pending = db.orders.filter(o => o.status !== 'Selesai').length;
+  const sum = getFinanceSummary();
+
+  $('stOrders').textContent = total;
+  $('stPending').textContent = pending;
+  $('stIn').textContent = fmtRp(sum.inTotal);
+  $('stOut').textContent = fmtRp(sum.outTotal);
+
+  $('sumIn').textContent = fmtRp(sum.inTotal);
+  $('sumOut').textContent = fmtRp(sum.outTotal);
+  $('sumBal').textContent = fmtRp(sum.balance);
+  $('sumBal').style.color = sum.balance >= 0 ? '#16a34a' : '#dc2626';
+
+  const remCount = buildReminders().length;
+  const banner = $('dashBanner');
+  if(remCount > 0){
+    banner.innerHTML = '<div class="banner">🔔 Ada <b>' + remCount + '</b> reminder yang perlu dikirim ke pelanggan. Buka tab <b>Reminder</b>.</div>';
+  } else {
+    banner.innerHTML = '<div class="banner ok">✅ Tidak ada reminder yang tertunda. Semua pelanggan sudah di-follow up.</div>';
+  }
+
+  const recent = db.orders.slice(0, 5);
+  const wrap = $('dashRecent');
+  if(recent.length === 0){
+    wrap.innerHTML = '<div class="empty"><span class="big">📭</span>Belum ada orderan</div>';
+  } else {
+    wrap.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Tgl & Jam</th><th>Customer</th><th>AC</th><th>Biaya</th><th>Status</th><th>Bayar</th></tr></thead><tbody>' +
+      recent.map(o => '<tr>' +
+        '<td>' + fmtDate(o.date) + (o.time ? '<br><span class="tag">' + esc(o.time) + '</span>' : '') + '</td>' +
+        '<td><b>' + esc(o.name) + '</b><br><span class="tag">' + esc(o.phone) + '</span></td>' +
+        '<td>' + esc(o.brand || '-') + '<br><span class="tag">' + esc(o.capacity || '-') + '</span></td>' +
+        '<td>' + fmtRp(o.cost) + '</td>' +
+        '<td><span class="pill ' + o.status.toLowerCase() + '">' + o.status + '</span></td>' +
+        '<td><span class="pill ' + (o.paid ? 'lunas' : 'belum') + '">' + (o.paid ? 'Lunas' : 'Belum') + '</span></td>' +
+      '</tr>').join('') +
+      '</tbody></table></div>';
+  }
+}
+
+function renderOrders(){
+  const tbody = $('orderTable');
+  const empty = $('orderEmpty');
+
+  if(db.orders.length === 0){
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = db.orders.map(o => {
+    const hasReport = db.reports.some(r => r.orderId === o.id);
+    return '<tr>' +
+      '<td>' + fmtDate(o.date) + (o.time ? '<br><span class="tag">' + esc(o.time) + '</span>' : '') + '</td>' +
+      '<td><b>' + esc(o.name) + '</b><br><span class="tag">' + esc(o.phone) + '</span></td>' +
+      '<td>' + esc(o.location) + '</td>' +
+      '<td>' + esc(o.brand || '-') + '<br><span class="tag">' + esc(o.capacity || '-') + '</span></td>' +
+      '<td><b>' + fmtRp(o.cost) + '</b></td>' +
+      '<td><span class="pill ' + o.status.toLowerCase() + '">' + o.status + '</span></td>' +
+      '<td><span class="pill ' + (o.paid ? 'lunas' : 'belum') + '">' + (o.paid ? 'Lunas' : 'Belum') + '</span></td>' +
+      '<td>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+          '<button class="btn wa sm" title="Kirim WhatsApp" onclick="waFollowUp(\'' + o.id + '\')">💬 WA</button>' +
+          (o.paid
+            ? '<button class="btn ghost sm" title="Batalkan pembayaran" onclick="unpayOrder(\'' + o.id + '\')">↩️ Batal Bayar</button>'
+            : '<button class="btn pay sm" title="Catat pembayaran" onclick="payOrder(\'' + o.id + '\')">💵 Bayar</button>') +
+          '<button class="btn primary sm" title="Service Report" onclick="openReportModal(\'' + o.id + '\')">' + (hasReport ? '📝 Edit Laporan' : '📝 Laporan') + '</button>' +
+          '<button class="btn ghost sm" onclick="editOrder(\'' + o.id + '\')">✏️</button>' +
+          '<button class="btn danger sm" onclick="deleteOrder(\'' + o.id + '\')">🗑️</button>' +
+        '</div>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function renderReports(){
+  const tbody = $('reportTable');
+  const empty = $('reportEmpty');
+
+  if(db.reports.length === 0){
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = db.reports.map(r => {
+    const o = db.orders.find(x => x.id === r.orderId);
+    if(!o) return '';
+    const sent = !!r.sentToCustomer;
+    const sentDate = r.sentAt ? String(r.sentAt).slice(0, 10) : '';
+    return '<tr>' +
+      '<td>' + fmtDate(r.date) + (r.time ? '<br><span class="tag">' + esc(r.time) + '</span>' : '') + '</td>' +
+      '<td><b>' + esc(o.name) + '</b><br><span class="tag">' + esc(o.phone) + '</span></td>' +
+      '<td>' + esc(r.tech) + '</td>' +
+      '<td>' + esc(r.work) + '</td>' +
+      '<td>' + esc(r.notes || '-') + '</td>' +
+      '<td>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">' +
+          (sent
+            ? '<button class="btn sent sm" disabled title="Terkirim ' + (sentDate ? fmtDate(sentDate) : '') + '">✅ Terkirim</button>'
+            : '<button class="btn wa sm" onclick="sendReportToWA(\'' + o.id + '\')">📤 Kirim ke WA</button>') +
+          '<button class="btn ghost sm" title="Unduh / bagikan PDF" onclick="shareOrDownloadPDF(\'' + o.id + '\')">📄 PDF</button>' +
+          '<button class="btn ghost sm" onclick="openReportModal(\'' + o.id + '\')">✏️</button>' +
+          '<button class="btn danger sm" onclick="deleteReport(\'' + o.id + '\')">🗑️</button>' +
+        '</div>' +
+        (sent && sentDate ? '<div class="tag" style="margin-top:4px">Dikirim ' + fmtDate(sentDate) + '</div>' : '') +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function renderFinance(){
+  const sum = getFinanceSummary();
+  $('finIn').textContent = fmtRp(sum.inTotal);
+  $('finOut').textContent = fmtRp(sum.outTotal);
+  $('finBal').textContent = fmtRp(sum.balance);
+  $('finBal').style.color = sum.balance >= 0 ? '#16a34a' : '#dc2626';
+
+  const tx = db.finances.slice().sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+
+  $('finCount').textContent = tx.length;
+
+  const tbody = $('finTable');
+  const empty = $('finEmpty');
+
+  if(tx.length === 0){
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = tx.map(f => {
+    const linked = !!f.orderId;
+    return '<tr>' +
+      '<td>' + fmtDate(f.date) + '</td>' +
+      '<td><span class="pill ' + f.type + '">' + (f.type === 'in' ? 'Masuk' : 'Keluar') + '</span></td>' +
+      '<td>' + esc(f.desc) +
+        (f.method ? ' <span class="tag">· ' + esc(f.method) + '</span>' : '') +
+        (linked ? ' <span class="tag">(dari order)</span>' : '') +
+      '</td>' +
+      '<td style="font-weight:700;color:' + (f.type === 'in' ? '#16a34a' : '#dc2626') + '">' +
+        (f.type === 'in' ? '+' : '−') + ' ' + fmtRp(f.amount) + '</td>' +
+      '<td>' + (linked
+        ? '<button class="btn ghost sm" title="Batalkan pembayaran order" onclick="unpayOrder(\'' + f.orderId + '\')">↩️ Batalkan</button>'
+        : '<button class="btn danger sm" onclick="deleteFinance(\'' + f.id + '\')">🗑️</button>') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function buildReminders(){
+  const list = [];
+
+  db.orders.forEach(o => {
+    if(o.status === 'Menunggu' || o.status === 'Proses'){
+      list.push({
+        kind: 'followup',
+        orderId: o.id,
+        name: o.name,
+        phone: o.phone,
+        location: o.location,
+        brand: o.brand,
+        capacity: o.capacity,
+        cost: o.cost,
+        status: o.status,
+        date: o.date,
+        time: o.time || ''
+      });
+    } else if(o.status === 'Selesai'){
+      const rep = db.reports.find(r => r.orderId === o.id);
+      const refDate = rep ? rep.date : o.date;
+      if(daysSince(refDate) >= 90){
+        list.push({
+          kind: 'maintenance',
+          orderId: o.id,
+          name: o.name,
+          phone: o.phone,
+          location: o.location,
+          brand: o.brand,
+          capacity: o.capacity,
+          lastService: refDate,
+          time: rep ? (rep.time || '') : (o.time || '')
+        });
+      }
+    }
+  });
+
+  return list;
+}
+
+function renderReminders(){
+  const list = buildReminders();
+  const badge = $('remBadge');
+  if(list.length > 0){
+    badge.textContent = list.length;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+
+  const wrap = $('remList');
+  if(list.length === 0){
+    wrap.innerHTML = '<div class="card"><div class="empty"><span class="big">✅</span>Tidak ada reminder yang perlu dikirim saat ini.<br><span style="font-size:11px">Reminder maintenance muncul otomatis 90 hari setelah service terakhir.</span></div></div>';
+    return;
+  }
+
+  wrap.innerHTML = list.map(r => {
+    if(r.kind === 'followup'){
+      return '<div class="rem-item">' +
+        '<h4>📌 Follow-up Order — ' + esc(r.name) + '</h4>' +
+        '<div class="meta">' +
+          '📱 <b>' + esc(r.phone) + '</b><br>' +
+          '📍 ' + esc(r.location) + '<br>' +
+          '❄️ ' + esc(r.brand || '-') + ' — ' + esc(r.capacity || '-') + '<br>' +
+          '💵 ' + fmtRp(r.cost) + ' · Status: <b>' + esc(r.status) + '</b><br>' +
+          '📅 Order: ' + fmtDateTime(r.date, r.time) +
+        '</div>' +
+        '<button class="btn wa sm" onclick="waFollowUp(\'' + r.orderId + '\')">💬 Kirim Reminder WA</button>' +
+      '</div>';
+    } else {
+      return '<div class="rem-item maint">' +
+        '<h4>🔄 Reminder Maintenance — ' + esc(r.name) + '</h4>' +
+        '<div class="meta">' +
+          '📱 <b>' + esc(r.phone) + '</b><br>' +
+          '📍 ' + esc(r.location) + '<br>' +
+          '❄️ ' + esc(r.brand || '-') + ' — ' + esc(r.capacity || '-') + '<br>' +
+          '📅 Service terakhir: ' + fmtDateTime(r.lastService, r.time) + ' (' + daysSince(r.lastService) + ' hari lalu)' +
+        '</div>' +
+        '<button class="btn wa sm" onclick="waMaintenance(\'' + r.orderId + '\')">💬 Kirim Reminder WA</button>' +
+      '</div>';
+    }
+  }).join('');
+}
+
+function waFollowUp(orderId){
+  const o = db.orders.find(x => x.id === orderId);
+  if(!o) return;
+
+  const msg =
+    'Halo Bapak/Ibu *' + o.name + '*,\n\n' +
+    'Kami dari *Berkah Teknik Utama* 🛠️\n' +
+    'Ingin mengonfirmasi pesanan cuci AC Anda dengan detail:\n\n' +
+    '❄️ Merk AC: ' + (o.brand || '-') + '\n' +
+    '📐 Kapasitas: ' + (o.capacity || '-') + '\n' +
+    '📍 Lokasi: ' + o.location + '\n' +
+    '💵 Biaya: ' + fmtRp(o.cost) + '\n' +
+    '📅 Tanggal Order: ' + fmtDate(o.date) + (o.time ? ' jam ' + o.time : '') + '\n' +
+    '📌 Status: ' + o.status + '\n\n' +
+    'Apakah jadwal kunjungan teknisi bisa kami atur? Mohon konfirmasinya ya 🙏\n\n' +
+    'Terima kasih atas kepercayaan Anda.\n' +
+    '*Berkah Teknik Utama*';
+
+  openWA(o.phone, msg);
+}
+
+function waMaintenance(orderId){
+  const o = db.orders.find(x => x.id === orderId);
+  if(!o) return;
+  const rep = db.reports.find(r => r.orderId === o.id);
+  const refDate = rep ? rep.date : o.date;
+  const refTime = rep ? (rep.time || '') : (o.time || '');
+
+  const msg =
+    'Halo Bapak/Ibu *' + o.name + '*,\n\n' +
+    'Kami dari *Berkah Teknik Utama* 🛠️\n\n' +
+    'Sudah 3 bulan sejak terakhir kami melakukan cuci AC di:\n' +
+    '📍 ' + o.location + '\n' +
+    '❄️ ' + (o.brand || '-') + ' — ' + (o.capacity || '-') + '\n' +
+    '📅 ' + fmtDate(refDate) + (refTime ? ' jam ' + refTime : '') + '\n\n' +
+    'Saatnya cuci AC lagi agar kinerja AC tetap optimal, dingin maksimal, dan hemat listrik 😊\n\n' +
+    'Apakah Bapak/Ibu ingin menjadwalkan cuci AC bulan ini?\n\n' +
+    'Terima kasih 🙏\n' +
+    '*Berkah Teknik Utama*';
+
+  openWA(o.phone, msg);
+}
+
+/* ============================================================
+   INISIALISASI
+   ============================================================ */
+function showLoadingError(msg){
+  $('loadingText').textContent = 'Gagal memuat data';
+  $('loadingError').textContent = msg;
+  $('loadingText').style.display = 'none';
+}
+
+async function init(){
+  if(SUPABASE_URL.includes('GANTI_DENGAN') || SUPABASE_ANON_KEY.includes('GANTI_DENGAN')){
+    showLoadingError('Supabase belum dikonfigurasi. Edit SUPABASE_URL dan SUPABASE_ANON_KEY di bagian atas <script>.');
+    return;
+  }
+
+  try {
+    await refreshDB(false);
+    await maybeMigrateLocalStorage();
+    $('oDate').value = todayStr();
+    $('oTime').value = nowTimeStr();
+    $('fDate').value = todayStr();
+    renderAll();
+    $('loadingOverlay').classList.add('hidden');
+  } catch (err) {
+    console.error(err);
+    showLoadingError('Error: ' + (err.message || err) + '\n\nCek koneksi internet, URL & anon key, dan pastikan tabel sudah dibuat di Supabase.');
+  }
+}
+
+init();
+
+// Tutup modal jika klik area luar
+$('modalReport').addEventListener('click', e => {
+  if(e.target.id === 'modalReport') closeReportModal();
+});
+$('modalPay').addEventListener('click', e => {
+  if(e.target.id === 'modalPay') closePayModal();
+});
+</script>
+</body>
+</html>
